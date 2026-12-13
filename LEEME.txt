@@ -1,0 +1,41 @@
+GP_VEGA STORE v17.5 — PREPARACIÓN SEGURA PARA PRODUCCIÓN
+
+Esta entrega conserva la interfaz y el panel de la V17, pero elimina la cuenta propietaria de demostración y el inicio de sesión local. El acceso de clientes y administradores se realiza mediante Supabase Auth cuando el proyecto esté configurado.
+
+CAMBIOS DE SEGURIDAD
+- Eliminada del frontend la cuenta propietaria de prueba y su contraseña.
+- Eliminada la autenticación simulada basada en localStorage/sessionStorage.
+- El panel de administración solo se muestra cuando el perfil leído desde Supabase tiene is_admin=true.
+- La autorización de datos y cambios administrativos depende de RLS en Supabase, no de que un botón esté oculto.
+- El cliente no puede insertar pedidos directamente en la tabla orders. Las órdenes reales deben crearse desde una Edge Function/backend que valide el pago y el precio.
+- Las políticas de settings solo permiten lectura pública de rates, catalog y notice.
+- El saldo VG Coin, depósitos, rangos y varias funciones del panel siguen siendo visuales/locales y NO son dinero ni registros reales compartidos.
+- Se incluye archivo _headers con cabeceras de seguridad recomendadas para Cloudflare Pages.
+
+ARCHIVOS
+- index.html: interfaz y autenticación Supabase.
+- cloud.js: conexión cliente con Supabase.
+- config.js: URL y anon public key (nunca service_role).
+- supabase/schema.sql: esquema RLS endurecido.
+- _headers: cabeceras HTTP para Cloudflare Pages.
+- GUIA_V17_5.md: pasos de configuración y limitaciones.
+
+ANTES DE PUBLICAR
+1. Crear un proyecto Supabase.
+2. Ejecutar supabase/schema.sql en SQL Editor. Para un proyecto ya existente, no volver a ejecutar a ciegas: revisar/migrar los datos existentes.
+3. Completar config.js con Project URL y anon public key.
+4. Configurar Site URL y Redirect URLs en Supabase Auth.
+5. Registrar la cuenta del propietario usando el formulario normal.
+6. Marcar únicamente esa cuenta como administradora mediante el SQL indicado al final de schema.sql.
+7. Probar con una cuenta cliente separada que no puede ver pedidos ajenos ni acceder al panel.
+
+NO CONFIGURAR EN EL NAVEGADOR
+Nunca introducir service_role, claves privadas del proveedor de recargas, claves de pagos ni secretos. Estos irán en variables secretas del backend/Edge Functions.
+
+ESTADO FUNCIONAL
+- La interfaz puede publicarse como PREVIEW una vez configurado Supabase.
+- No se procesan pagos reales.
+- No se crean órdenes de recarga reales desde el frontend.
+- No hay entrega automática de diamantes todavía.
+- No hay saldo VG Coin real ni depósitos acreditados en servidor.
+- No habilitar ventas ni aceptar pagos hasta completar backend, validación de pago, idempotencia, webhooks y pruebas.
